@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connoser — Drinks626 London | Luxury Spirit Delivery</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: '#141414',
+            obsidian: '#0A0A0A',
+            champagne: '#B89648',
+            'champagne-light': '#D4BA7A',
+            'champagne-muted': '#F7F3E9',
+            stone: '#6B6B6B',
+            hairline: '#E8E5DE'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth scrolling & base luxury styling */
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #FFFFFF;
+      color: #141414;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F9F8F6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4BA7A;
+      border-radius: 9999px;
+    }
+    /* Subtle card hover elevation */
+    .spirit-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .spirit-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px -10px rgba(20, 20, 20, 0.08);
+      border-color: #D4BA7A;
+    }
+    /* Slide-over drawer transitions */
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    /* Fade-in modal */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-white text-charcoal min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ================= HEADER / NAVIGATION ================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Brand Logo -->
+        <a href="#top" class="flex items-center gap-3 group">
+          <div class="w-9 h-9 rounded-full border border-champagne flex items-center justify-center text-champagne font-serif-display text-lg font-semibold group-hover:bg-champagne group-hover:text-white transition">
+            C
+          </div>
+          <div class="leading-tight">
+            <span class="font-serif-display text-xl sm:text-2xl tracking-tight text-charcoal block">Connoser</span>
+            <span class="text-[10px] uppercase tracking-[0.22em] text-stone block -mt-0.5">Drinks626 London</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-charcoal/80">
+          <a href="#catalog" class="hover:text-champagne transition">Catalog</a>
+          <button type="button" onclick="openBusinessModal()" class="hover:text-champagne transition">Business Account</button>
+          <button type="button" onclick="openAdminModal('dispatch')" class="hover:text-champagne transition flex items-center gap-1.5">
+            <i class="fa-solid fa-sliders text-champagne text-xs"></i>
+            Admin &amp; Dispatch Demo
+          </button>
+        </nav>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="openCartDrawer()" class="relative flex items-center gap-2.5 px-4 py-2.5 rounded-full border border-hairline hover:border-champagne transition text-sm font-medium">
+            <i class="fa-solid fa-bag-shopping text-charcoal"></i>
+            <span class="hidden sm:inline">Bag</span>
+            <span id="header-cart-count" class="w-5 h-5 rounded-full bg-charcoal text-white text-[11px] flex items-center justify-center font-semibold">0</span>
+          </button>
+          <!-- Mobile Menu Button -->
+          <button type="button" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-lg border border-hairline text-charcoal">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden md:hidden pb-4 pt-2 border-t border-hairline flex flex-col gap-3 text-sm font-medium">
+        <a href="#catalog" onclick="toggleMobileMenu()" class="py-1.5 text-charcoal hover:text-champagne">Catalog</a>
+        <button type="button" onclick="toggleMobileMenu(); openBusinessModal();" class="py-1.5 text-left text-charcoal hover:text-champagne">Business Account</button>
+        <button type="button" onclick="toggleMobileMenu(); openAdminModal('dispatch');" class="py-1.5 text-left text-charcoal hover:text-champagne flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-champagne text-xs"></i> Admin &amp; Dispatch Demo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= SHORT FUNCTIONAL HERO (ADDISON LEE INSPIRED) ================= -->
+  <section id="top" class="relative border-b border-hairline bg-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-14 sm:pt-16 sm:pb-20 text-center">
+      <p class="text-[11px] uppercase tracking-[0.26em] text-champagne font-semibold mb-3">
+        Central London • White-Glove Hospitality Delivery
+      </p>
+      <h1 class="font-serif-display text-3xl sm:text-5xl lg:text-6xl font-medium text-charcoal tracking-tight leading-tight">
+        Exceptional spirits,<br class="hidden sm:block" /> delivered to your door.
+      </h1>
+      <p class="mt-4 text-stone text-sm sm:text-base max-w-xl mx-auto font-light">
+        Enter your London postcode and preferred window to reserve rare whiskies, vintage champagnes, and fine wines.
+      </p>
+
+      <!-- Addison Lee–style Direct Booking Bar -->
+      <div class="mt-9 bg-white rounded-2xl border border-hairline shadow-[0_20px_50px_-15px_rgba(20,20,20,0.09)] p-4 sm:p-6 text-left">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          <!-- Where to deliver? -->
+          <div class="md:col-span-5">
+            <label for="hero-postcode" class="block text-[11px] uppercase tracking-[0.14em] text-stone font-semibold mb-2">
+              Where to deliver?
+            </label>
+            <div class="relative">
+              <i class="fa-solid fa-location-dot absolute left-3.5 top-1/2 -translate-y-1/2 text-champagne text-sm"></i>
+              <input
+                id="hero-postcode"
+                type="text"
+                placeholder="e.g. SW1A 1AA, W1K, EC2R"
+                value="W1K 4QY"
+                oninput="validateHeroPostcode()"
+                class="w-full pl-10 pr-9 py-3 rounded-xl border border-hairline focus:border-champagne focus:outline-none text-sm uppercase tracking-wider font-medium text-charcoal bg-[#FCFBF9]"
+              />
+              <span id="postcode-status-icon" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-600">
+                <i class="fa-solid fa-circle-check"></i>
+              </span>
+            </div>
+          </div>
+
+          <!-- When to deliver? -->
+          <div class="md:col-span-4">
+            <label for="hero-timeslot" class="block text-[11px] uppercase tracking-[0.14em] text-stone font-semibold mb-2">
+              When to deliver?
+            </label>
+            <div class="relative">
+              <i class="fa-regular fa-clock absolute left-3.5 top-1/2 -translate-y-1/2 text-champagne text-sm"></i>
+              <select
+                id="hero-timeslot"
+                onchange="syncDeliverySelection()"
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-hairline focus:border-champagne focus:outline-none text-sm font-medium text-charcoal bg-[#FCFBF9] appearance-none cursor-pointer"
+              >
+                <option value="Express (Within 60 mins)">Express — Within 60 mins</option>
+                <option value="Tonight (8:00 PM – 10:00 PM)">Tonight — 8:00 PM to 10:00 PM</option>
+                <option value="Tonight (10:00 PM – 12:00 AM)">Tonight — 10:00 PM to 12:00 AM</option>
+                <option value="Tomorrow Afternoon (2:00 PM – 5:00 PM)">Tomorrow — 2:00 PM to 5:00 PM</option>
+                <option value="Scheduled Event (Custom Date)">Scheduled Event — Custom Date</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- CTA Button -->
+          <div class="md:col-span-3">
+            <button
+              type="button"
+              onclick="confirmDeliverySlot()"
+              class="w-full py-3 px-5 rounded-xl bg-charcoal hover:bg-champagne text-white text-sm font-medium tracking-wide transition flex items-center justify-center gap-2 shadow-sm"
+            >
+              <span>Browse Spirits</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Validation & Quick Postcode Pills -->
+        <div class="mt-4 pt-3.5 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div id="postcode-feedback" class="text-emerald-700 flex items-center gap-1.5 font-medium">
+            <i class="fa-solid fa-check"></i>
+            <span>Eligible for Central London white-glove courier delivery (W1).</span>
+          </div>
+          <button
+            type="button"
+            onclick="openBusinessModal()"
+            class="text-charcoal hover:text-champagne font-medium underline underline-offset-4 decoration-champagne/60 transition self-start sm:self-auto"
+          >
+            Corporate &amp; Business Account →
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtle Postcode Coverage Note -->
+      <p class="mt-5 text-[11px] text-stone tracking-wide">
+        Serving eligible London postcodes: <span class="text-charcoal/80 font-medium">SW1, SW3, SW7, W1, W2, W8, W11, WC1, WC2, EC1–EC4, NW1, E1, SE1</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= CURATED LIQUOR CATALOG ================= -->
+  <main id="catalog" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.22em] text-champagne font-semibold mb-1.5">The Cellar</p>
+        <h2 class="font-serif-display text-3xl sm:text-4xl text-charcoal">Curated Collection</h2>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div id="category-tabs" class="flex flex-wrap gap-2">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      <!-- Rendered by JS -->
+    </div>
+  </main>
+
+  <!-- ================= MINIMAL FOOTER ================= -->
+  <footer class="border-t border-hairline bg-[#FCFBF9] py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone">
+      <div class="flex items-center gap-2.5">
+        <span class="font-serif-display text-base text-charcoal">Connoser</span>
+        <span>•</span>
+        <span>Drinks626 London Ltd.</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-5">
+        <button type="button" onclick="openBusinessModal()" class="hover:text-champagne transition">Business Accounts</button>
+        <button type="button" onclick="openAdminModal('catalog')" class="hover:text-champagne transition">CMS Admin Portal</button>
+        <button type="button" onclick="openAdminModal('dispatch')" class="hover:text-champagne transition">Courier Dispatch Demo</button>
+        <span class="text-stone/70">18+ Challenge 25 Verified</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= SHOPPING CART DRAWER ================= -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+    <div class="drawer-backdrop absolute inset-0 bg-obsidian/40 backdrop-blur-[2px]" onclick="closeCartDrawer()"></div>
+    <aside class="drawer-panel absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col translate-x-full" id="cart-drawer-panel">
+      <div class="px-6 py-5 border-b border-hairline flex items-center justify-between">
+        <div>
+          <h3 class="font-serif-display text-xl text-charcoal">Your Selection</h3>
+          <p id="cart-delivery-summary" class="text-[11px] text-stone mt-0.5">W1K 4QY • Express (Within 60 mins)</p>
+        </div>
+        <button type="button" onclick="closeCartDrawer()" class="p-2 rounded-full hover:bg-champagne-muted text-charcoal transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Cart Items -->
+      <div id="cart-items-container" class="flex-1 overflow-y-auto px-6 py-5 divide-y divide-hairline">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Cart Footer -->
+      <div class="p-6 border-t border-hairline bg-[#FCFBF9]">
+        <div class="flex items-center justify-between text-sm mb-1.5">
+          <span class="text-stone">White-Glove Courier Delivery</span>
+          <span class="text-charcoal font-medium">Complimentary</span>
+        </div>
+        <div class="flex items-center justify-between text-base font-semibold mb-5">
+          <span class="font-serif-display text-lg">Subtotal</span>
+          <span id="cart-subtotal" class="text-charcoal">£0.00</span>
+        </div>
+        <button
+          type="button"
+          id="btn-proceed-checkout"
+          onclick="openCheckoutModal()"
+          class="w-full py-3.5 rounded-xl bg-charcoal hover:bg-champagne text-white text-sm font-medium tracking-wide transition disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Proceed to Checkout
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ================= CHECKOUT MODAL ================= -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/50 backdrop-blur-[2px]">
+    <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl border border-hairline animate-fade-up">
+      <div class="px-6 py-5 border-b border-hairline flex items-center justify-between sticky top-0 bg-white z-10">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-champagne font-semibold">Secure Checkout</p>
+          <h3 class="font-serif-display text-2xl text-charcoal">Complete Your Order</h3>
+        </div>
+        <button type="button" onclick="closeCheckoutModal()" class="p-2 rounded-full hover:bg-champagne-muted text-charcoal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="checkout-form" onsubmit="placeOrder(event)" class="p-6 space-y-6">
+        <!-- Customer & Postcode -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-charcoal mb-1.5">Full Name *</label>
+            <input required id="chk-name" type="text" placeholder="e.g. Alistair Finch" class="w-full px-3.5 py-2.5 rounded-xl border border-hairline focus:border-champagne focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-charcoal mb-1.5">Mobile Number (for Courier SMS) *</label>
+            <input required id="chk-phone" type="tel" placeholder="+44 7700 900077" class="w-full px-3.5 py-2.5 rounded-xl border border-hairline focus:border-champagne focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-charcoal mb-1.5">Delivery Address *</label>
+            <input required id="chk-address" type="text" placeholder="Flat / Street Name, London" class="w-full px-3.5 py-2.5 rounded-xl border border-hairline focus:border-champagne focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-charcoal mb-1.5">London Postcode *</label>
+            <input required id="chk-postcode" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-hairline focus:border-champagne focus:outline-none text-sm uppercase font-medium" />
+          </div>
+        </div>
+
+        <!-- Payment Method Selector -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-[0.14em] text-stone mb-3">Payment Method</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-hairline cursor-pointer hover:border-champagne has-[:checked]:border-champagne has-[:checked]:bg-champagne-muted/40 transition">
+              <input type="radio" name="payment_method" value="card" checked onchange="togglePaymentFields()" class="accent-[#B89648]" />
+              <div class="flex-1">
+                <div class="text-sm font-medium text-charcoal">Credit / Debit Card</div>
+                <div class="flex items-center gap-2 text-stone text-xs mt-0.5">
+                  <i class="fa-brands fa-cc-visa"></i>
+                  <i class="fa-brands fa-cc-mastercard"></i>
+                  <i class="fa-brands fa-cc-amex"></i>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">3D Secure</span>
+                </div>
+              </div>
+            </label>
+            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-hairline cursor-pointer hover:border-champagne has-[:checked]:border-champagne has-[:checked]:bg-champagne-muted/40 transition">
+              <input type="radio" name="payment_method" value="delivery" onchange="togglePaymentFields()" class="accent-[#B89648]" />
+              <div>
+                <div class="text-sm font-medium text-charcoal">Payment at Delivery</div>
+                <div class="text-xs text-stone mt-0.5">Card terminal or cash on arrival</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Card Fields -->
+        <div id="card-fields-container" class="p-4 rounded-xl bg-[#FCFBF9] border border-hairline space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-charcoal mb-1">Card Number</label>
+            <input type="text" placeholder="4532 •••• •••• 8910" class="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-white focus:border-champagne focus:outline-none text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-charcoal mb-1">Expiry (MM/YY)</label>
+              <input type="text" placeholder="09/28" class="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-white focus:border-champagne focus:outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-charcoal mb-1">CVC</label>
+              <input type="text" placeholder="384" class="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-white focus:border-champagne focus:outline-none text-sm" />
+            </div>
+          </div>
+          <p class="text-[11px] text-stone flex items-center gap-1.5">
+            <i class="fa-solid fa-lock text-champagne"></i>
+            Demo mode — no real payment is processed. Protected by 3D Secure simulation.
+          </p>
+        </div>
+
+        <!-- Order Total Bar -->
+        <div class="flex items-center justify-between pt-4 border-t border-hairline">
+          <div>
+            <span class="text-xs text-stone block">Total to Pay</span>
+            <span id="checkout-total" class="font-serif-display text-2xl text-charcoal">£0.00</span>
+          </div>
+          <button type="submit" class="px-7 py-3.5 rounded-xl bg-charcoal hover:bg-champagne text-white text-sm font-medium tracking-wide transition shadow-sm">
+            Confirm &amp; Dispatch Order
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= BUSINESS ACCOUNT MODAL ================= -->
+  <div id="business-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/50 backdrop-blur-[2px]">
+    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl border border-hairline animate-fade-up">
+      <div class="px-6 py-5 border-b border-hairline flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-champagne font-semibold">Corporate Hospitality</p>
+          <h3 class="font-serif-display text-2xl text-charcoal">Business Account</h3>
+        </div>
+        <button type="button" onclick="closeBusinessModal()" class="p-2 rounded-full hover:bg-champagne-muted text-charcoal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="submitBusinessForm(event)" class="p-6 space-y-4">
+        <p class="text-xs text-stone leading-relaxed">
+          Dedicated account management, consolidated monthly invoicing, and priority 3G courier dispatch for Mayfair, City of London, and Canary Wharf offices.
+        </p>
+        <div>
+          <label class="block text-xs font-medium text-charcoal mb-1">Company Name *</label>
+          <input required id="biz-company" type="text" placeholder="e.g. Mayfair Capital Partners LLP" class="w-full px-3.5 py-2.5 rounded-xl border border-hairline focus:border-champagne focus:outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-charcoal mb-1">Primary Contact *</label>
+            <input required id="biz-contact" type="text" placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-xl border border-hairline focus:border-champagne focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-charcoal mb-1">Phone Number *</label>
+            <input required id="biz-phone" type="tel" placeholder="+44 20 7946 0000" class="w-full px-3.5 py-2.5 rounded-xl border border-hairline focus:border-champagne focus:outline-none text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-charcoal mb-1">Work Email *</label>
+          <input required id="biz-email" type="email" placeholder="name@company.co.uk" class="w-full px-3.5 py-2.5 rounded-xl border border-hairline focus:border-champagne focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-charcoal mb-1">Billing Address (London) *</label>
+          <textarea required id="biz-address" rows="2" placeholder="Street, Suite, London Postcode" class="w-full px-3.5 py-2.5 rounded-xl border border-hairline focus:border-champagne focus:outline-none text-sm"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-charcoal hover:bg-champagne text-white text-sm font-medium tracking-wide transition">
+          Submit Account Application
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN, ORDER MANAGEMENT & COURIER DISPATCH MODAL ================= -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-obsidian/60 backdrop-blur-[2px]">
+    <div class="bg-white rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl border border-hairline overflow-hidden animate-fade-up">
+      <!-- Portal Header -->
+      <div class="px-6 py-4 border-b border-hairline bg-[#FCFBF9] flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.22em] text-champagne font-semibold">Head Office &amp; Fleet Portal</p>
+          <h3 class="font-serif-display text-xl sm:text-2xl text-charcoal">Admin, Orders &amp; Courier Dispatch</h3>
+        </div>
+        <button type="button" onclick="closeAdminModal()" class="p-2 rounded-full hover:bg-champagne-muted text-charcoal">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Portal Tabs -->
+      <div class="px-6 border-b border-hairline flex gap-6 overflow-x-auto text-sm font-medium bg-white">
+        <button type="button" onclick="switchAdminTab('dispatch')" id="tab-dispatch" class="py-3.5 border-b-2 border-champagne text-charcoal whitespace-nowrap">
+          <i class="fa-solid fa-mobile-screen-button mr-1.5 text-champagne"></i> Courier Dispatch (3G/SMS)
+        </button>
+        <button type="button" onclick="switchAdminTab('orders')" id="tab-orders" class="py-3.5 border-b-2 border-transparent text-stone hover:text-charcoal whitespace-nowrap">
+          <i class="fa-solid fa-clipboard-list mr-1.5"></i> Orders &amp; Inventory
+        </button>
+        <button type="button" onclick="switchAdminTab('catalog')" id="tab-catalog" class="py-3.5 border-b-2 border-transparent text-stone hover:text-charcoal whitespace-nowrap">
+          <i class="fa-solid fa-wine-bottle mr-1.5"></i> Product Catalog (CRUD)
+        </button>
+      </div>
+
+      <!-- Portal Body -->
+      <div class="flex-1 overflow-y-auto p-6 bg-white">
+        <!-- Tab A: Courier Dispatch Simulation -->
+        <div id="panel-dispatch" class="space-y-6">
+          <div class="p-4 rounded-xl bg-champagne-muted/60 border border-champagne/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h4 class="text-sm font-semibold text-charcoal">First-to-Accept Delivery Assignment</h4>
+              <p class="text-xs text-stone mt-0.5">
+                New orders broadcast an SMS/3G notification to all active drivers. Only the <strong>first courier</strong> to click <em>Accept Job</em> claims the delivery — locking it for everyone else.
+              </p>
+            </div>
+            <button type="button" onclick="simulateIncomingOrder()" class="shrink-0 px-4 py-2 rounded-lg bg-charcoal hover:bg-champagne text-white text-xs font-medium transition">
+              + Simulate New Order
+            </button>
+          </div>
+
+          <div id="dispatch-order-banner" class="p-4 rounded-xl border border-hairline bg-[#FCFBF9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- Active dispatch order injected by JS -->
+          </div>
+
+          <!-- 3 Driver Mobile Frames -->
+          <div id="driver-phones-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Tab B: Order Management & Inventory -->
+        <div id="panel-orders" class="hidden space-y-6">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="admin-kpi-row">
+            <!-- KPIs injected by JS -->
+          </div>
+          <div class="overflow-x-auto border border-hairline rounded-xl">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-[#FCFBF9] text-[11px] uppercase tracking-wider text-stone border-b border-hairline">
+                <tr>
+                  <th class="py-3 px-4">Order ID</th>
+                  <th class="py-3 px-4">Customer &amp; Postcode</th>
+                  <th class="py-3 px-4">Items</th>
+                  <th class="py-3 px-4">Total</th>
+                  <th class="py-3 px-4">Payment</th>
+                  <th class="py-3 px-4">Courier</th>
+                  <th class="py-3 px-4">Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-orders-tbody" class="divide-y divide-hairline">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab C: Product Catalog CRUD -->
+        <div id="panel-catalog" class="hidden space-y-6">
+          <form id="crud-form" onsubmit="saveProduct(event)" class="p-5 rounded-xl bg-[#FCFBF9] border border-hairline grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+            <input type="hidden" id="crud-id" />
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] uppercase tracking-wider text-stone font-semibold mb-1">Product Name</label>
+              <input required id="crud-name" type="text" placeholder="e.g. Krug Grande Cuvée" class="w-full px-3 py-2 rounded-lg border border-hairline bg-white text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] uppercase tracking-wider text-stone font-semibold mb-1">Category</label>
+              <select id="crud-category" class="w-full px-3 py-2 rounded-lg border border-hairline bg-white text-sm">
+                <option value="Whisky">Whisky</option>
+                <option value="Champagne">Champagne</option>
+                <option value="Fine Wine">Fine Wine</option>
+                <option value="Cognac">Cognac</option>
+                <option value="Gin">Gin</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] uppercase tracking-wider text-stone font-semibold mb-1">Price (£)</label>
+              <input required id="crud-price" type="number" step="1" min="1" placeholder="220" class="w-full px-3 py-2 rounded-lg border border-hairline bg-white text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] uppercase tracking-wider text-stone font-semibold mb-1">Stock Qty</label>
+              <input required id="crud-stock" type="number" min="0" placeholder="12" class="w-full px-3 py-2 rounded-lg border border-hairline bg-white text-sm" />
+            </div>
+            <div class="sm:col-span-2 flex items-end gap-2">
+              <button type="submit" id="crud-submit-btn" class="w-full py-2 px-3 rounded-lg bg-charcoal hover:bg-champagne text-white text-xs font-medium transition">
+                Add Product
+              </button>
+            </div>
+            <div class="sm:col-span-12">
+              <label class="block text-[11px] uppercase tracking-wider text-stone font-semibold mb-1">Tasting Note Snippet</label>
+              <input required id="crud-note" type="text" placeholder="e.g. Toasted brioche, citrus zest, and velvety mineral finish." class="w-full px-3 py-2 rounded-lg border border-hairline bg-white text-sm" />
+            </div>
+          </form>
+
+          <div class="overflow-x-auto border border-hairline rounded-xl">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-[#FCFBF9] text-[11px] uppercase tracking-wider text-stone border-b border-hairline">
+                <tr>
+                  <th class="py-3 px-4">Product</th>
+                  <th class="py-3 px-4">Category</th>
+                  <th class="py-3 px-4">Price</th>
+                  <th class="py-3 px-4">Stock</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-products-tbody" class="divide-y divide-hairline">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= APPLICATION SCRIPT ================= -->
+  <script>
+    // Eligible Central London postcode prefixes per scope document
+    const ELIGIBLE_POSTCODES = [
+      'SW1', 'SW3', 'SW7',
+      'W1', 'W2', 'W8', 'W11',
+      'WC1', 'WC2',
+      'EC1', 'EC2', 'EC3', 'EC4',
+      'NW1', 'E1', 'SE1'
+    ];
+
+    const CATEGORIES = ['All', 'Whisky', 'Champagne', 'Fine Wine', 'Cognac', 'Gin'];
+
+    // Initial curated catalog
+    let products = [
+      {
+        id: 'p1',
+        name: 'Macallan 18 Year Old Sherry Oak',
+        category: 'Whisky',
+        price: 395,
+        stock: 9,
+        note: 'Dried fruits, rich ginger, wood smoke, and warm Highland spice.',
+        accent: '#7A4E2D',
+        abv: '43% • 70cl'
+      },
+      {
+        id: 'p2',
+        name: 'Dom Pérignon Vintage 2013',
+        category: 'Champagne',
+        price: 245,
+        stock: 14,
+        note: 'Delicate white flower aromatics, eucalyptus, mint, and silky acidity.',
+        accent: '#B89648',
+        abv: '12.5% • 75cl'
+      },
+      {
+        id: 'p3',
+        name: 'Château Margaux 2016',
+        category: 'Fine Wine',
+        price: 680,
+        stock: 4,
+        note: 'Crushed cassis, violet, graphite, and remarkably fine-grained tannins.',
+        accent: '#5C1E2B',
+        abv: '13.5% • 75cl'
+      },
+      {
+        id: 'p4',
+        name: 'Hennessy X.O Cognac',
+        category: 'Cognac',
+        price: 210,
+        stock: 11,
+        note: 'Candied plum, dark cacao, black pepper, and lingering aged oak.',
+        accent: '#6E3B1F',
+        abv: '40% • 70cl'
+      },
+      {
+        id: 'p5',
+        name: 'Krug Grande Cuvée 171ème',
+        category: 'Champagne',
+        price: 265,
+        stock: 7,
+        note: 'Toasted brioche, marzipan, grilled citrus, and electric precision.',
+        accent: '#A88940',
+        abv: '12.5% • 75cl'
+      },
+      {
+        id: 'p6',
+        name: 'Monkey 47 Schwarzwald Dry Gin',
+        category: 'Gin',
+        price: 58,
+        stock: 22,
+        note: '47 hand-picked botanicals with crisp lingonberry and alpine pine.',
+        accent: '#2F4838',
+        abv: '47% • 50cl'
+      }
+    ];
+
+    // Live Orders & Dispatch State
+    let orders = [
+      {
+        id: 'CN-6261',
+        customer: 'Eleanor Vance',
+        postcode: 'SW1X 7LY',
+        slot: 'Express (Within 60 mins)',
+        items: '1× Dom Pérignon Vintage 2013',
+        total: 245,
+        payment: 'Card (3D Secure)',
+        status: 'Awaiting Courier',
+        courier: null
+      }
+    ];
+
+    const DRIVERS = [
+      { id: 'd1', name: 'Marcus Sterling', vehicle: 'Mercedes E-Class • Mayfair Hub', eta: '6 mins away' },
+      { id: 'd2', name: 'Priya Patel', vehicle: 'Range Rover Evoque • Soho Hub', eta: '9 mins away' },
+      { id: 'd3', name: 'Liam O’Connor', vehicle: 'Electric Jaguar I-PACE • City Hub', eta: '11 mins away' }
+    ];
+
+    let activeCategory = 'All';
+    let cart = []; // { id, qty }
+    let selectedPostcode = 'W1K 4QY';
+    let selectedSlot = 'Express (Within 60 mins)';
+    let postcodeValid = true;
+    let dispatchOrderId = 'CN-6261';
+
+    // ---------- TOAST UTILITY ----------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-charcoal text-white border-charcoal',
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        warning: 'bg-amber-900 text-white border-amber-700'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-medium flex items-center gap-2.5 animate-fade-up ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-300' : type === 'warning' ? 'fa-triangle-exclamation text-amber-300' : 'fa-bell text-champagne-light'}"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    // ---------- POSTCODE VALIDATION ----------
+    function checkPostcodeEligibility(raw) {
+      const cleaned = raw.trim().toUpperCase().replace(/\s+/g, '');
+      if (!cleaned) return { valid: false, prefix: '' };
+      const match = ELIGIBLE_POSTCODES.find(prefix => {
+        // Match full outward prefix cleanly
+        if (prefix.length === 2) {
+          return cleaned.startsWith(prefix) && !/^W11|^W1[0-9]/.test(cleaned) && (cleaned.length === 2 || /[A-Z]/.test(cleaned[2]) || /\d/.test(cleaned[2]));
+        }
+        return cleaned.startsWith(prefix);
+      });
+      return { valid: Boolean(match), prefix: match || '' };
+    }
+
+    function validateHeroPostcode() {
+      const input = document.getElementById('hero-postcode');
+      const feedback = document.getElementById('postcode-feedback');
+      const icon = document.getElementById('postcode-status-icon');
+      const raw = input.value.trim().toUpperCase();
+      selectedPostcode = raw;
+
+      const result = checkPostcodeEligibility(raw);
+      postcodeValid = result.valid;
+
+      if (result.valid) {
+        icon.className = 'absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-600';
+        icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+        feedback.className = 'text-emerald-700 flex items-center gap-1.5 font-medium';
+        feedback.innerHTML = `<i class="fa-solid fa-check"></i><span>Eligible for Central London white-glove courier delivery (${result.prefix}).</span>`;
+      } else {
+        icon.className = 'absolute right-3.5 top-1/2 -translate-y-1/2 text-rose-500';
+        icon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+        feedback.className = 'text-rose-600 flex items-center gap-1.5 font-medium';
+        feedback.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>Outside current zone. Try SW1, W1, W8, WC1, EC2, NW1, E1, or SE1.</span>`;
+      }
+      syncDeliverySelection();
+    }
+
+    function syncDeliverySelection() {
+      selectedSlot = document.getElementById('hero-timeslot').value;
+      const summary = document.getElementById('cart-delivery-summary');
+      if (summary) {
+        summary.textContent = `${selectedPostcode || 'London Postcode'} • ${selectedSlot}`;
+      }
+    }
+
+    function confirmDeliverySlot() {
+      if (!postcodeValid) {
+        showToast('Please enter an eligible Central London postcode first.', 'warning');
+        document.getElementById('hero-postcode').focus();
+        return;
+      }
+      syncDeliverySelection();
+      document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+      showToast(`Delivery slot set for ${selectedPostcode}`, 'success');
+    }
+
+    // ---------- CATALOG RENDERING ----------
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = cat === activeCategory;
+        return `
+          <button
+            type="button"
+            onclick="setCategory('${cat}')"
+            class="px-4 py-2 rounded-full text-xs font-medium transition border ${
+              active
+                ? 'bg-charcoal text-white border-charcoal'
+                : 'bg-white text-charcoal/80 border-hairline hover:border-champagne'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategoryTabs();
+      renderProducts();
+    }
+
+    function renderBottleSVG(accent, category) {
+      return `
+        <svg viewBox="0 0 120 180" class="h-44 w-auto mx-auto drop-shadow-sm" aria-hidden="true">
+          <defs>
+            <linearGradient id="glass-${category.replace(/\s/g,'')}" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0%" stop-color="${accent}" stop-opacity="0.92"/>
+              <stop offset="35%" stop-color="${accent}" stop-opacity="0.78"/>
+              <stop offset="100%" stop-color="#141414" stop-opacity="0.95"/>
+            </linearGradient>
+          </defs>
+          <!-- Foil cap -->
+          <rect x="49" y="10" width="22" height="22" rx="3" fill="#B89648"/>
+          <rect x="47" y="30" width="26" height="5" rx="2" fill="#141414"/>
+          <!-- Neck & shoulders -->
+          <path d="M49 35 L49 62 Q49 78 30 92 L30 162 Q30 170 40 170 L80 170 Q90 170 90 162 L90 92 Q71 78 71 62 L71 35 Z" fill="url(#glass-${category.replace(/\s/g,'')})"/>
+          <!-- Subtle glass highlight -->
+          <path d="M38 96 L38 158" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+          <!-- Minimalist white label -->
+          <rect x="37" y="104" width="46" height="44" rx="2" fill="#FCFBF9" stroke="#D4BA7A" stroke-width="1"/>
+          <line x1="45" y1="115" x2="75" y2="115" stroke="#B89648" stroke-width="1"/>
+          <text x="60" y="128" text-anchor="middle" font-family="Playfair Display, serif" font-size="7" fill="#141414">CONNOSER</text>
+          <text x="60" y="137" text-anchor="middle" font-family="Inter, sans-serif" font-size="4.5" letter-spacing="1.2" fill="#6B6B6B">LONDON</text>
+          <line x1="49" y1="142" x2="71" y2="142" stroke="#E8E5DE" stroke-width="1"/>
+        </svg>
+      `;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('product-grid');
+      const filtered = activeCategory === 'All' ? products : products.filter(p => p.category === activeCategory);
+
+      grid.innerHTML = filtered.map(p => {
+        const outOfStock = p.stock <= 0;
+        const lowStock = p.stock > 0 && p.stock <= 5;
+        return `
+          <article class="spirit-card bg-white rounded-2xl border border-hairline overflow-hidden flex flex-col">
+            <div class="relative pt-8 pb-6 px-6 bg-[#FCFBF9] border-b border-hairline/60">
+              <span class="absolute top-4 left-4 text-[10px] uppercase tracking-[0.18em] text-stone font-semibold">${p.category}</span>
+              <span class="absolute top-4 right-4 text-[10px] font-medium px-2.5 py-1 rounded-full ${
+                outOfStock
+                  ? 'bg-rose-50 text-rose-700'
+                  : lowStock
+                  ? 'bg-amber-50 text-amber-800'
+                  : 'bg-emerald-50 text-emerald-700'
+              }">
+                ${outOfStock ? 'Out of stock' : `${p.stock} in cellar`}
+              </span>
+              ${renderBottleSVG(p.accent || '#B89648', p.category)}
+            </div>
+            <div class="p-6 flex-1 flex flex-col">
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="font-serif-display text-lg text-charcoal leading-snug">${p.name}</h3>
+                <span class="font-semibold text-charcoal whitespace-nowrap">£${p.price}</span>
+              </div>
+              <p class="text-[11px] text-champagne font-medium mt-1">${p.abv || '70cl • Limited Allocation'}</p>
+              <p class="text-xs text-stone leading-relaxed mt-2.5 flex-1">${p.note}</p>
+              <button
+                type="button"
+                onclick="addToCart('${p.id}')"
+                ${outOfStock ? 'disabled' : ''}
+                class="mt-5 w-full py-2.5 px-4 rounded-xl border border-charcoal text-charcoal hover:bg-charcoal hover:text-white text-xs font-medium tracking-wide transition disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                <i class="fa-solid fa-plus text-[10px]"></i>
+                <span>${outOfStock ? 'Unavailable' : 'Add to Bag'}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ---------- CART LOGIC ----------
+    function addToCart(productId) {
+      const prod = products.find(p => p.id === productId);
+      if (!prod || prod.stock <= 0) return;
+
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        if (existing.qty >= prod.stock) {
+          showToast(`Only ${prod.stock} bottles available in cellar.`, 'warning');
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        cart.push({ id: productId, qty: 1 });
+      }
+      updateCartUI();
+      showToast(`Added ${prod.name}`, 'success');
+    }
+
+    function updateCartQty(productId, delta) {
+      const idx = cart.findIndex(i => i.id === productId);
+      if (idx === -1) return;
+      const prod = products.find(p => p.id === productId);
+      const next = cart[idx].qty + delta;
+      if (next <= 0) {
+        cart.splice(idx, 1);
+      } else if (prod && next <= prod.stock) {
+        cart[idx].qty = next;
+      }
+      updateCartUI();
+    }
+
+    function getCartSubtotal() {
+      return cart.reduce((sum, item) => {
+        const prod = products.find(p => p.id === item.id);
+        return sum + (prod ? prod.price * item.qty : 0);
+      }, 0);
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('header-cart-count').textContent = count;
+      const subtotal = getCartSubtotal();
+      document.getElementById('cart-subtotal').textContent = `£${subtotal.toFixed(2)}`;
+      document.getElementById('btn-proceed-checkout').disabled = cart.length === 0;
+
+      const container = document.getElementById('cart-items-container');
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="py-16 text-center">
+            <i class="fa-solid fa-wine-glass text-3xl text-hairline mb-3"></i>
+            <p class="font-serif-display text-lg text-charcoal">Your bag is empty</p>
+            <p class="text-xs text-stone mt-1">Select a spirit from our cellar to begin.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = cart.map(item => {
+        const p = products.find(pr => pr.id === item.id);
+        if (!p) return '';
+        return `
+          <div class="py-4 flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-[10px] uppercase tracking-wider text-champagne font-semibold">${p.category}</p>
+              <h4 class="font-serif-display text-sm text-charcoal truncate">${p.name}</h4>
+              <p class="text-xs text-stone mt-0.5">£${p.price} each</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="updateCartQty('${p.id}', -1)" class="w-7 h-7 rounded-full border border-hairline hover:border-champagne text-xs flex items-center justify-center">−</button>
+              <span class="text-xs font-semibold w-5 text-center">${item.qty}</span>
+              <button type="button" onclick="updateCartQty('${p.id}', 1)" class="w-7 h-7 rounded-full border border-hairline hover:border-champagne text-xs flex items-center justify-center">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCartDrawer() {
+      syncDeliverySelection();
+      const drawer = document.getElementById('cart-drawer');
+      const panel = document.getElementById('cart-drawer-panel');
+      drawer.classList.remove('hidden');
+      requestAnimationFrame(() => panel.classList.remove('translate-x-full'));
+    }
+
+    function closeCartDrawer() {
+      const drawer = document.getElementById('cart-drawer');
+      const panel = document.getElementById('cart-drawer-panel');
+      panel.classList.add('translate-x-full');
+      setTimeout(() => drawer.classList.add('hidden'), 280);
+    }
+
+    // ---------- CHECKOUT ----------
+    function openCheckoutModal() {
+      closeCartDrawer();
+      document.getElementById('chk-postcode').value = selectedPostcode;
+      document.getElementById('checkout-total').textContent = `£${getCartSubtotal().toFixed(2)}`;
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCheckoutModal() {
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function togglePaymentFields() {
+      const val = document.querySelector('input[name="payment_method"]:checked').value;
+      document.getElementById('card-fields-container').style.display = val === 'card' ? 'block' : 'none';
+    }
+
+    function placeOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById('chk-name').value.trim();
+      const postcode = document.getElementById('chk-postcode').value.trim().toUpperCase();
+      const paymentVal = document.querySelector('input[name="payment_method"]:checked').value;
+
+      // Deduct stock
+      const itemSummary = cart.map(ci => {
+        const prod = products.find(p => p.id === ci.id);
+        if (prod) prod.stock = Math.max(0, prod.stock - ci.qty);
+        return `${ci.qty}× ${prod ? prod.name : 'Spirit'}`;
+      }).join(', ');
+
+      const newId = `CN-${Math.floor(6300 + Math.random() * 600)}`;
+      const newOrder = {
+        id: newId,
+        customer: name,
+        postcode,
+        slot: selectedSlot,
+        items: itemSummary,
+        total: getCartSubtotal(),
+        payment: paymentVal === 'card' ? 'Card (3D Secure)' : 'Pay at Delivery',
+        status: 'Awaiting Courier',
+        courier: null
+      };
+
+      orders.unshift(newOrder);
+      dispatchOrderId = newId;
+      cart = [];
+      updateCartUI();
+      renderProducts();
+      closeCheckoutModal();
+      showToast(`Order ${newId} placed! Broadcasting to London couriers.`, 'success');
+      openAdminModal('dispatch');
+    }
+
+    // ---------- BUSINESS ACCOUNT MODAL ----------
+    function openBusinessModal() {
+      const modal = document.getElementById('business-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBusinessModal() {
+      const modal = document.getElementById('business-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitBusinessForm(e) {
+      e.preventDefault();
+      const company = document.getElementById('biz-company').value.trim();
+      closeBusinessModal();
+      e.target.reset();
+      showToast(`Application received for ${company}. Our concierge will contact you shortly.`, 'success');
+    }
+
+    // ---------- ADMIN & COURIER DISPATCH PORTAL ----------
+    function openAdminModal(tab = 'dispatch') {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      switchAdminTab(tab);
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAdminTab(tab) {
+      ['dispatch', 'orders', 'catalog'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.classList.add('border-champagne', 'text-charcoal');
+          btn.classList.remove('border-transparent', 'text-stone');
+        } else {
+          btn.classList.remove('border-champagne', 'text-charcoal');
+          btn.classList.add('border-transparent', 'text-stone');
+        }
+      });
+      if (tab === 'dispatch') renderDispatchPanel();
+      if (tab === 'orders') renderOrdersPanel();
+      if (tab === 'catalog') renderAdminProducts();
+    }
+
+    function simulateIncomingOrder() {
+      const samples = [
+        { customer: 'Arthur Pendelton', postcode: 'EC2R 8AH', items: '1× Château Margaux 2016', total: 680 },
+        { customer: 'Sophia Kensington', postcode: 'W8 5SA', items: '2× Krug Grande Cuvée 171ème', total: 530 },
+        { customer: 'Julian Mercer', postcode: 'SW3 4LY', items: '1× Macallan 18 Year Old Sherry Oak', total: 395 }
+      ];
+      const pick = samples[Math.floor(Math.random() * samples.length)];
+      const newId = `CN-${Math.floor(6300 + Math.random() * 699)}`;
+      orders.unshift({
+        id: newId,
+        customer: pick.customer,
+        postcode: pick.postcode,
+        slot: 'Express (Within 60 mins)',
+        items: pick.items,
+        total: pick.total,
+        payment: 'Card (3D Secure)',
+        status: 'Awaiting Courier',
+        courier: null
+      });
+      dispatchOrderId = newId;
+      renderDispatchPanel();
+      showToast(`SMS/3G alert broadcast for Order ${newId}`, 'info');
+    }
+
+    function acceptJob(driverId) {
+      const order = orders.find(o => o.id === dispatchOrderId);
+      if (!order || order.courier) return;
+      const driver = DRIVERS.find(d => d.id === driverId);
+      if (!driver) return;
+      order.courier = driver.name;
+      order.status = 'Assigned & En Route';
+      renderDispatchPanel();
+      showToast(`${driver.name} claimed Order ${order.id}. Job locked for other drivers.`, 'success');
+    }
+
+    function renderDispatchPanel() {
+      const order = orders.find(o => o.id === dispatchOrderId) || orders[0];
+      const banner = document.getElementById('dispatch-order-banner');
+      if (!order) return;
+
+      banner.innerHTML = `
+        <div>
+          <span class="text-[10px] uppercase tracking-[0.18em] text-champagne font-semibold">Active Broadcast</span>
+          <h5 class="font-serif-display text-lg text-charcoal">${order.id} — ${order.customer} (${order.postcode})</h5>
+          <p class="text-xs text-stone">${order.items} • <strong>£${order.total}</strong> • ${order.slot}</p>
+        </div>
+        <span class="px-3 py-1.5 rounded-full text-xs font-semibold ${
+          order.courier ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
+        }">
+          ${order.courier ? `Claimed by ${order.courier}` : 'Open — Waiting for First Driver'}
+        </span>
+      `;
+
+      const phones = document.getElementById('driver-phones-grid');
+      phones.innerHTML = DRIVERS.map(d => {
+        const isWinner = order.courier === d.name;
+        const isLocked = Boolean(order.courier) && !isWinner;
+        return `
+          <div class="rounded-[24px] border-2 ${isWinner ? 'border-emerald-500' : isLocked ? 'border-hairline opacity-75' : 'border-charcoal'} bg-white overflow-hidden shadow-md flex flex-col">
+            <!-- Mock Phone Status Bar -->
+            <div class="px-4 py-2 bg-charcoal text-white text-[10px] flex items-center justify-between">
+              <span>${d.eta}</span>
+              <span class="flex items-center gap-1.5"><i class="fa-solid fa-signal text-[9px]"></i> 3G • 94%</span>
+            </div>
+            <!-- Driver Header -->
+            <div class="px-4 py-3 border-b border-hairline bg-[#FCFBF9]">
+              <div class="text-sm font-semibold text-charcoal">${d.name}</div>
+              <div class="text-[11px] text-stone">${d.vehicle}</div>
+            </div>
+            <!-- SMS / Job Alert Card -->
+            <div class="p-4 flex-1 flex flex-col justify-between gap-4">
+              <div class="p-3 rounded-xl bg-champagne-muted/50 border border-champagne/25 text-xs space-y-1">
+                <div class="text-[10px] uppercase tracking-wider text-champagne font-bold">SMS Alert • Drinks626</div>
+                <div class="font-semibold text-charcoal">Order ${order.id} → ${order.postcode}</div>
+                <div class="text-stone">${order.items}</div>
+                <div class="text-charcoal font-medium">Value: £${order.total} (${order.payment})</div>
+              </div>
+              <button
+                type="button"
+                onclick="acceptJob('${d.id}')"
+                ${order.courier ? 'disabled' : ''}
+                class="w-full py-2.5 rounded-xl text-xs font-semibold tracking-wide transition ${
+                  isWinner
+                    ? 'bg-emerald-600 text-white cursor-default'
+                    : isLocked
+                    ? 'bg-hairline text-stone cursor-not-allowed'
+                    : 'bg-charcoal hover:bg-champagne text-white'
+                }"
+              >
+                ${isWinner ? '✓ Job Accepted (Assigned to You)' : isLocked ? '🔒 Job Claimed by Another Driver' : 'Accept Job'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderOrdersPanel() {
+      const kpi = document.getElementById('admin-kpi-row');
+      const totalStock = products.reduce((s, p) => s + p.stock, 0);
+      const pendingCount = orders.filter(o => !o.courier).length;
+      const revenue = orders.reduce((s, o) => s + o.total, 0);
+
+      kpi.innerHTML = `
+        <div class="p-4 rounded-xl border border-hairline bg-[#FCFBF9]">
+          <div class="text-[10px] uppercase tracking-wider text-stone font-semibold">Total Orders</div>
+          <div class="font-serif-display text-2xl text-charcoal mt-1">${orders.length}</div>
+        </div>
+        <div class="p-4 rounded-xl border border-hairline bg-[#FCFBF9]">
+          <div class="text-[10px] uppercase tracking-wider text-stone font-semibold">Awaiting Courier</div>
+          <div class="font-serif-display text-2xl text-amber-700 mt-1">${pendingCount}</div>
+        </div>
+        <div class="p-4 rounded-xl border border-hairline bg-[#FCFBF9]">
+          <div class="text-[10px] uppercase tracking-wider text-stone font-semibold">Cellar Stock Units</div>
+          <div class="font-serif-display text-2xl text-charcoal mt-1">${totalStock}</div>
+        </div>
+        <div class="p-4 rounded-xl border border-hairline bg-[#FCFBF9]">
+          <div class="text-[10px] uppercase tracking-wider text-stone font-semibold">Order Volume</div>
+          <div class="font-serif-display text-2xl text-champagne mt-1">£${revenue}</div>
+        </div>
+      `;
+
+      const tbody = document.getElementById('admin-orders-tbody');
+      tbody.innerHTML = orders.map(o => `
+        <tr class="hover:bg-[#FCFBF9]">
+          <td class="py-3 px-4 font-semibold text-charcoal whitespace-nowrap">${o.id}</td>
+          <td class="py-3 px-4">
+            <div class="font-medium text-charcoal">${o.customer}</div>
+            <div class="text-xs text-stone">${o.postcode}</div>
+          </td>
+          <td class="py-3 px-4 text-xs text-stone max-w-[200px]">${o.items}</td>
+          <td class="py-3 px-4 font-medium whitespace-nowrap">£${o.total}</td>
+          <td class="py-3 px-4 text-xs whitespace-nowrap">${o.payment}</td>
+          <td class="py-3 px-4 text-xs whitespace-nowrap">${o.courier || '<span class="text-stone italic">Unassigned</span>'}</td>
+          <td class="py-3 px-4 whitespace-nowrap">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-medium ${o.courier ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">
+              ${o.status}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ---------- PRODUCT CATALOG CRUD ----------
+    function renderAdminProducts() {
+      const tbody = document.getElementById('admin-products-tbody');
+      tbody.innerHTML = products.map(p => `
+        <tr class="hover:bg-[#FCFBF9]">
+          <td class="py-3 px-4">
+            <div class="font-medium text-charcoal">${p.name}</div>
+            <div class="text-[11px] text-stone truncate max-w-xs">${p.note}</div>
+          </td>
+          <td class="py-3 px-4 text-xs text-stone">${p.category}</td>
+          <td class="py-3 px-4 font-medium">£${p.price}</td>
+          <td class="py-3 px-4">
+            <span class="text-xs font-semibold ${p.stock <= 5 ? 'text-amber-700' : 'text-emerald-700'}">${p.stock}</span>
+          </td>
+          <td class="py-3 px-4 text-right whitespace-nowrap space-x-2">
+            <button type="button" onclick="editProduct('${p.id}')" class="text-xs text-charcoal hover:text-champagne font-medium">Edit</button>
+            <button type="button" onclick="deleteProduct('${p.id}')" class="text-xs text-rose-600 hover:underline font-medium">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function saveProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById('crud-id').value;
+      const name = document.getElementById('crud-name').value.trim();
+      const category = document.getElementById('crud-category').value;
+      const price = Number(document.getElementById('crud-price').value);
+      const stock = Number(document.getElementById('crud-stock').value);
+      const note = document.getElementById('crud-note').value.trim();
+
+      if (id) {
+        const idx = products.findIndex(p => p.id === id);
+        if (idx !== -1) {
+          products[idx] = { ...products[idx], name, category, price, stock, note };
+          showToast(`Updated ${name}`, 'success');
+        }
+      } else {
+        products.unshift({
+          id: `p-${Date.now()}`,
+          name,
+          category,
+          price,
+          stock,
+          note,
+          accent: '#B89648',
+          abv: '70cl • New Arrival'
+        });
+        showToast(`Added ${name} to catalog`, 'success');
+      }
+
+      document.getElementById('crud-form').reset();
+      document.getElementById('crud-id').value = '';
+      document.getElementById('crud-submit-btn').textContent = 'Add Product';
+      renderAdminProducts();
+      renderProducts();
+    }
+
+    function editProduct(id) {
+      const p = products.find(pr => pr.id === id);
+      if (!p) return;
+      document.getElementById('crud-id').value = p.id;
+      document.getElementById('crud-name').value = p.name;
+      document.getElementById('crud-category').value = p.category;
+      document.getElementById('crud-price').value = p.price;
+      document.getElementById('crud-stock').value = p.stock;
+      document.getElementById('crud-note').value = p.note;
+      document.getElementById('crud-submit-btn').textContent = 'Save Changes';
+    }
+
+    function deleteProduct(id) {
+      products = products.filter(p => p.id !== id);
+      cart = cart.filter(c => c.id !== id);
+      renderAdminProducts();
+      renderProducts();
+      updateCartUI();
+      showToast('Product removed from catalog.', 'info');
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // ---------- INITIALIZE ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCategoryTabs();
+      renderProducts();
+      updateCartUI();
+      validateHeroPostcode();
+    });
+  </script>
+</body>
+</html>
